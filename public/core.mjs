@@ -1,3 +1,4 @@
+import {normalizeArchive,settings} from './assessment.mjs';
 import {normalizeBank} from './didactic.mjs';
 export const MAX_BYTES=40*1024*1024;
 export const MAX_PAGES=600;
@@ -43,6 +44,6 @@ export function validateProject(p){
  if(!p||p.schema!==1||typeof p.id!=='string'||!cleanTitle(p.title)||typeof p.sourceName!=='string'||!(p.pdf instanceof Blob)||p.pdf.size<5||p.pdf.size>MAX_BYTES||!Array.isArray(p.pages)||!p.pages.length||p.pages.length>MAX_PAGES||!p.pages.every(x=>typeof x==='string')||!Array.isArray(p.outline)||!p.outline.every(o=>o&&typeof o.title==='string'&&Number.isInteger(o.page)&&o.page>=1&&o.page<=p.pages.length)||checkModules(p.modules,p.pages.length).length)throw Error('Progetto non valido o incompatibile.');
  return p;
 }
-export function normalizeProject(p){validateProject(p);return {schema:1,id:p.id,title:cleanTitle(p.title),sourceName:p.sourceName.slice(0,240),pdf:p.pdf,pages:p.pages,outline:p.outline.map(o=>({title:cleanTitle(o.title),page:o.page})),modules:p.modules.map(m=>({id:m.id,title:cleanTitle(m.title),start:m.start,end:m.end})),bank:normalizeBank(p.bank,p),createdAt:typeof p.createdAt==='string'?p.createdAt:new Date().toISOString(),updatedAt:new Date().toISOString()};}
+export function normalizeProject(p){validateProject(p);return {schema:1,id:p.id,title:cleanTitle(p.title),sourceName:p.sourceName.slice(0,240),pdf:p.pdf,pages:p.pages,outline:p.outline.map(o=>({title:cleanTitle(o.title),page:o.page})),modules:p.modules.map(m=>({id:m.id,title:cleanTitle(m.title),start:m.start,end:m.end})),bank:normalizeBank(p.bank,p),assessments:normalizeArchive(p.assessments),assessmentSettings:settings(p.assessmentSettings),createdAt:typeof p.createdAt==='string'?p.createdAt:new Date().toISOString(),updatedAt:new Date().toISOString()};}
 export function arrayToBase64(bytes){let s='';for(let i=0;i<bytes.length;i+=16384)s+=String.fromCharCode(...bytes.subarray(i,i+16384));return btoa(s);}
 export function base64ToArray(s){if(typeof s!=='string'||s.length>Math.ceil(MAX_BYTES/3)*4)throw Error('Backup troppo grande o non valido');const b=atob(s);return Uint8Array.from(b,c=>c.charCodeAt(0));}
