@@ -1,0 +1,39 @@
+# K9 Academy · Didactic Studio — 1.1.0 LAB
+
+Applicazione indipendente per la preparazione dei materiali didattici. Non modifica K9 Area Studio Corsisti o K9 Academy Esami. Nessuna API AI: ChatGPT è utilizzato separatamente tramite scambio manuale di file. Questa versione include tutto il contenuto della v1.0.0.
+
+## Installazione GitHub Pages
+
+1. Crea un repository nuovo `k9-didactic-studio` con ramo `main` (oppure usa quello della v1.0.0). Per GitHub Free usa un repository pubblico. Non inserire PDF, backup, istruzioni contenenti testo riservato o chiavi API nel repository.
+2. Estrai lo ZIP e carica il contenuto nella radice, rispettando le cartelle. Verifica in particolare `.github/workflows/pages.yml`: se la cartella nascosta non viene caricata, crea il file con Add file → Create new file, scrivendo il percorso completo e incollando il contenuto corrispondente. Non eliminare file della v1.0.0.
+3. Settings → Pages → Build and deployment → Source → GitHub Actions.
+4. Actions → Test e pubblicazione GitHub Pages → Run workflow → main. Il workflow pubblica solo dopo installazione, test, build e test browser.
+5. Se tutto è verde, apri il link del job deploy oppure Settings → Pages.
+
+Documentazione ufficiale: https://docs.github.com/en/pages/getting-started-with-github-pages/using-custom-workflows-with-github-pages
+
+## Primo collaudo con ChatGPT
+
+1. Carica un PDF con testo selezionabile, preferibilmente 3–10 pagine, senza dati riservati. Controlla la suddivisione e salva il progetto.
+2. In Generazione assistita da ChatGPT seleziona la dispensa, chiedi 10 domande miste e scarica le istruzioni TXT. Il TXT contiene gli identificativi, lo schema JSON e il testo estratto con numeri di pagina.
+3. In ChatGPT allega il PDF originale e il TXT. Chiedi di seguire il TXT e restituire un file JSON conforme. Nessun collegamento automatico e nessuna chiave API.
+4. Nell'app seleziona lo stesso progetto e importa il JSON ricevuto. Un pacchetto errato viene rifiutato integralmente, con indicazione della prima domanda non valida; chiedi a ChatGPT di correggerlo senza cambiare gli identificativi. Importazioni valide vengono aggiunte come bozze.
+5. Verifica ogni domanda: pagina fisica, citazione, spiegazione, alternative e risposta. Approva o elimina. Per correggere una domanda non valida semanticamente, eliminala e richiedi una nuova versione. L'approvazione è manuale e reversibile.
+6. Salva il progetto, ricarica la pagina, riaprilo e verifica lo stato. Esporta il backup completo, poi reimportalo: il ripristino crea un nuovo progetto con nuovo ID ma conserva le dispense, domande e approvazioni. Genera nuove istruzioni per il progetto ripristinato; i vecchi pacchetti sono legati all'ID precedente.
+7. Esporta la banca JSON per uso esterno. Il formato banca non è un pacchetto AI e non può essere importato da solo in questa versione: per ripristino usa il backup completo.
+
+## Controlli e limiti
+
+- Scelta singola: 4 alternative, 1 corretta. Scelta multipla: 4 alternative, 2 o 3 corrette. Vero/falso: 2 alternative. Formulazioni positive e negative; livelli facile, medio, difficile. Famiglie concettuali registrate, non ancora usate per estrarre prove.
+- 100 domande per pacchetto, 5000 per progetto e 25 MiB di banca. Controlli strutturali: identificativi, intervalli, pagina, riscontro testuale della citazione (normalizzazione Unicode/spazi), indici corretti, alternative e duplicati testuali normalizzati. Non equivalgono a verifica semantica o fattuale. Le formulazioni, la difficoltà e il rispetto del numero richiesto sono da verificare dal docente. Tutti gli import sono bozze, anche quando il JSON dichiara approvazione.
+- Il piano delle dispense è bloccato in presenza di domande, per evitare riferimenti obsoleti. Per modificarlo, esporta prima un backup e svuota la banca.
+- Elaborazione locale nel browser con PDF.js e pdf-lib. I PDF non vengono inviati al server dall'app. Nessun login o sincronizzazione: chi usa lo stesso profilo browser ha accesso ai progetti. IndexedDB può essere cancellato dal browser; backup e istruzioni non sono cifrati. Custodiscili localmente. Limiti sperimentali: 40 MiB e 600 pagine per PDF, 100 MiB per backup, 15 MiB per pacchetto domande. OCR e PDF cifrati non supportati. L'estrazione non garantisce di preservare firme digitali, segnalibri, moduli o metadati. Suddivisione da segnalibri di primo livello o blocchi di pagine, non AI semantica.
+- Non ancora inclusi: riscrittura didattica delle dispense, modifica diretta dei quesiti, generatore quiz, correzione automatica, deduplicazione semantica automatica, importazione verso altre app. Nessuna API AI o Netlify/Supabase. GitHub e ChatGPT sono soggetti alle condizioni e ai limiti del piano.
+
+## Sviluppo locale
+
+Node 22: `npm install`, `npm test`, `npm run build`, `npm start`. Test browser: `npx playwright install chromium`, `npm run test:browser`.
+
+## Verifiche
+
+28 test unitari superati (14 originali + 14 nuovi). Sintassi JavaScript e corrispondenza degli ID statici dell'interfaccia verificati. Build completa e due test browser con PDF reale devono essere verificati tramite GitHub Actions: non eseguiti localmente per assenza delle dipendenze npm. Il deploy non è stato eseguito in questo ambiente.
