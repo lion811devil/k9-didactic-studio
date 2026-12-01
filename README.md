@@ -1,4 +1,4 @@
-# K9 Academy · Didactic Studio — 1.1.0 LAB
+# K9 Academy · Didactic Studio — 1.1.1 LAB
 
 Applicazione indipendente per la preparazione dei materiali didattici. Non modifica K9 Area Studio Corsisti o K9 Academy Esami. Nessuna API AI: ChatGPT è utilizzato separatamente tramite scambio manuale di file. Questa versione include tutto il contenuto della v1.0.0.
 
@@ -36,4 +36,10 @@ Node 22: `npm install`, `npm test`, `npm run build`, `npm start`. Test browser: 
 
 ## Verifiche
 
-28 test unitari superati (14 originali + 14 nuovi). Sintassi JavaScript e corrispondenza degli ID statici dell'interfaccia verificati. Build completa e due test browser con PDF reale devono essere verificati tramite GitHub Actions: non eseguiti localmente per assenza delle dipendenze npm. Il deploy non è stato eseguito in questo ambiente.
+31 test unitari superati (28 precedenti + 3 nuovi). Sintassi JavaScript e corrispondenza degli ID statici dell'interfaccia verificati. Build completa e tre test browser con PDF reale devono essere verificati tramite GitHub Actions: non eseguiti localmente per assenza delle dipendenze npm. Il deploy non è stato eseguito in questo ambiente.
+
+## v1.1.1 — PWA e identità grafica
+
+Interfaccia blu reflex e rosso lava; icona K9 approvata. Il manifest e il service worker sono pubblicati sotto la stessa cartella GitHub Pages. Aprire online una prima volta e attendere la conferma di preparazione offline; poi installare tramite Chrome o Safari. Il build include il motore PDF e le sue risorse nel cache offline. ChatGPT continua a richiedere un passaggio esterno e una connessione. I dati IndexedDB non sono modificati; esportare comunque un backup prima di aggiornare. L'aggiornamento non forza il riavvio delle schede aperte: salvare, chiudere tutte le finestre e riaprire. La disponibilità offline dipende dalla conservazione del cache da parte del browser.
+
+Per indici composti prevalentemente da voci Slide/Diapositiva, la nuova importazione suggerisce blocchi da quattro pagine; il pulsante Usa indice PDF conserva l’opzione originale. Unisci ↓ accorpa dispense consecutive, solo se la banca è vuota. Nessuna modifica automatica ai progetti salvati. Non è analisi semantica.
