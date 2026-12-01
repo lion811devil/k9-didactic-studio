@@ -15,6 +15,17 @@ export function splitOutline(n,outline){
  if(unique[0].page>1)unique.unshift({page:1,title:'Introduzione'});
  return unique.map((x,i)=>({id:uid(),title:cleanTitle(x.title),start:x.page,end:i+1<unique.length?unique[i+1].page-1:n}));
 }
+// A slide-by-slide outline is not a chapter outline. Keep the explicit index option.
+export function isDenseSlideOutline(n,outline){
+ const slides=outline.filter(o=>/^\s*(slide|diapositiva)\s*\d+\b/i.test(o.title)&&Number.isInteger(o.page)&&o.page>=1&&o.page<=n);
+ return n>=4&&new Set(slides.map(o=>o.page)).size>=Math.ceil(n*0.75);
+}
+export function suggestModules(n,outline){return isDenseSlideOutline(n,outline)?splitEven(n,4):splitOutline(n,outline);}
+export function mergeAdjacent(modules,index){
+ const a=modules[index],b=modules[index+1];
+ if(!a||!b||!Number.isInteger(a.start)||!Number.isInteger(a.end)||!Number.isInteger(b.start)||!Number.isInteger(b.end)||a.start>a.end||b.start>b.end||a.end+1!==b.start)throw Error('Le dispense devono essere consecutive e valide.');
+ return [...modules.slice(0,index),{...a,end:b.end},...modules.slice(index+2)];
+}
 export function checkModules(modules,n){
  const errors=[];const seen=new Set();let expected=1;
  if(!Array.isArray(modules)||!modules.length)return ['Aggiungi almeno una dispensa.'];
