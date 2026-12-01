@@ -1,4 +1,4 @@
-# K9 Academy · Didactic Studio — 1.1.2 LAB
+# K9 Academy · Didactic Studio — 1.2.0 LAB
 
 Applicazione indipendente per la preparazione dei materiali didattici. Non modifica K9 Area Studio Corsisti o K9 Academy Esami. Nessuna API AI: ChatGPT è utilizzato separatamente tramite scambio manuale di file. Questa versione include tutto il contenuto della v1.0.0.
 
@@ -51,3 +51,15 @@ Tutte le sezioni funzionali sono richiudibili e una sola resta aperta. Il selett
 Test unitari: 31/31. I test browser GitHub sono aggiornati per la navigazione a tendina, con un nuovo scenario mobile. Il collaudo completo del build con le dipendenze PDF e Playwright npm resta demandato a GitHub Actions.
 
 Controllo sullo ZIP GitHub ricevuto: sei file da sostituire; tutti gli altri file applicativi e il workflow sono identici. Verificati 31 test unitari, sintassi JavaScript, ID univoci e corrispondenza delle nove sezioni con il selettore. Il tentativo di collaudo Chromium locale è stato bloccato dalla politica di navigazione dell’ambiente (ERR_BLOCKED_BY_ADMINISTRATOR); i quattro scenari browser devono quindi essere eseguiti su GitHub Actions.
+
+
+## Versione 1.2.0 — Laboratorio avanzato e prove
+
+- **Intero documento**: nel Laboratorio ChatGPT scegli l’ambito Intero documento. Esporta il TXT, invia anche il PDF originale e importa il JSON ricevuto. Il pacchetto v2 (format `k9-didactic-document-questions-v1`) include una fotografia degli ID/intervalli delle dispense, e ogni domanda ha `moduleId`. I vecchi pacchetti v1 per singola dispensa rimangono supportati. Massimo 100 quesiti per importazione e 5000 per progetto; ripeti la generazione per ampliare la banca. Le istruzioni per documento intero sono limitate a 1.000.000 caratteri; in caso di superamento usa le singole dispense. Nessuna chiamata API.
+- **Piano tematico**: prima di popolare la banca, esporta le istruzioni nella sezione Dispense e importa il piano JSON restituito da ChatGPT. L’app controlla tutti gli intervalli e la copertura; la coerenza didattica è da verificare. Se la banca è già popolata il piano resta bloccato per non perdere riferimenti; puoi creare un altro progetto dallo stesso PDF. Il PDF estratto non è riscritto.
+- **Banca domande**: modifica testo, alternative, soluzioni, formulazione, difficoltà, famiglia, pagina, citazione e spiegazione; tipo e dispensa restano invariati. Ogni modifica torna in bozza. Seleziona le bozze verificate anche su pagine diverse e approvale con conferma; esportazione CSV con neutralizzazione delle formule.
+- **Quiz ed esami**: seleziona numero (1–100), dispensa, tipo e difficoltà. Solo domande approvate, massimo una per famiglia concettuale (confronto normalizzato delle etichette), alternative mescolate salvo Vero/Falso. La prova conserva una copia delle domande al momento della generazione. Quadretti: punteggio intero solo se tutte e sole le risposte corrette sono selezionate. Omissioni errate; tutte le domande hanno uguale peso, nessuna penalità extra. Report a fine prova con errori, spiegazioni e fonte.
+- **PDF**: scheda A4 non compilabile digitalmente (stampabile), soluzioni separate, report degli errori. Font PDF standard: alcuni caratteri non supportati (es. emoji) vengono sostituiti con `?`. Prove temporanee: scarica i PDF prima di cambiare progetto o chiudere. Non ancora archivio esami, timer o soglia di idoneità.
+- **Autosave**: opzione facoltativa disattivata all’avvio, salva il progetto valido dopo circa un secondo dall’ultima modifica; il pulsante manuale resta disponibile. Attendi lo stato Salvato prima di uscire. Nessuna migrazione di IndexedDB.
+
+Collaudo locale: 44 test unitari. Test browser GitHub: mantenuti i quattro precedenti (incluso `expect.poll` per CSP), aggiunto un quinto test per piano tematico, generazione su tutto il PDF, revisione, quiz, esportazione PDF e autosave. L’esecuzione completa dei test browser e la compilazione con le dipendenze npm vanno verificate su GitHub Actions. Mantieni `pages.yml` con Ubuntu 24.04. Prima di aggiornare esporta un backup.
