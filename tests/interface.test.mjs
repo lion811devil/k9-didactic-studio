@@ -1,0 +1,7 @@
+import {test} from 'node:test';
+import assert from 'node:assert/strict';
+import {readFileSync} from 'node:fs';
+const html=readFileSync(new URL('../public/index.html',import.meta.url),'utf8'),js=readFileSync(new URL('../public/app.mjs',import.meta.url),'utf8'),pkg=JSON.parse(readFileSync(new URL('../package.json',import.meta.url),'utf8'));
+test('ID HTML univoci e tutti i riferimenti diretti JS presenti',()=>{const ids=[...html.matchAll(/\bid="([^"]+)"/g)].map(m=>m[1]);assert.equal(ids.length,new Set(ids).size);for(const [,id] of js.matchAll(/\$\('([^']+)'\)/g))assert.ok(ids.includes(id),`ID mancante: ${id}`);});
+test('tutte le dieci sezioni hanno una guida richiudibile e un collegamento nel menu',()=>{const sections=[...html.matchAll(/<details id="([^"]+)" class="panel section-menu[^>]*>.*?<\/summary><div class="section-body"><details class="section-help"><summary>Come funziona<\/summary>/gs)].map(m=>m[1]);assert.equal(sections.length,10);for(const id of sections)assert.ok(html.includes(`<option value="${id}"`));});
+test('versione coerente tra intestazione, footer e package; CSP mantenuta; timer assente',()=>{assert.ok(html.includes(`LAB · ${pkg.version}`));assert.ok(html.includes(`Versione sperimentale ${pkg.version}`));assert.ok(html.includes("script-src 'self'"));assert.ok(!html.includes('unsafe-eval'));for(const id of ['timerStart','timerDisplay','minutes'])assert.ok(!html.includes(`id="${id}"`));});
