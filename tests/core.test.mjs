@@ -1,4 +1,4 @@
-import {test} from 'node:test';import assert from 'node:assert/strict';import {splitEven,splitOutline,checkModules,normalizeProject,titleOf,filename,arrayToBase64,base64ToArray} from '../public/core.mjs';
+import {test} from 'node:test';import assert from 'node:assert/strict';import {splitEven,splitOutline,suggestModules,isDenseSlideOutline,mergeAdjacent,checkModules,normalizeProject,titleOf,filename,arrayToBase64,base64ToArray} from '../public/core.mjs';
 const ranges=m=>m.map(x=>[x.start,x.end]);
 test('blocchi coprono tutte le pagine',()=>assert.deepEqual(ranges(splitEven(25,12)),[[1,12],[13,24],[25,25]]));
 test('una pagina',()=>assert.deepEqual(ranges(splitEven(1)),[[1,1]]));
@@ -14,3 +14,7 @@ test('normalizza progetto',()=>{const p=normalizeProject({schema:1,id:'a',title:
 test('rifiuta schema errato',()=>assert.throws(()=>normalizeProject({schema:2})));
 test('base64 conserva dati',()=>{const b=Uint8Array.from({length:40000},(_,i)=>i%256);assert.deepEqual(base64ToArray(arrayToBase64(b)),b);});
 test('nomi file sicuri',()=>{assert.equal(titleOf('Manuale_01.pdf'),'Manuale 01');assert.ok(!filename('../../prova').includes('/'));});
+
+test('indice di 42 slide: suggerisce 11 dispense senza lacune',()=>{const o=Array.from({length:42},(_,i)=>({page:i+1,title:`Slide ${i+1}`}));assert.ok(isDenseSlideOutline(42,o));const m=suggestModules(42,o);assert.equal(m.length,11);assert.deepEqual(ranges(m).at(-1),[41,42]);assert.deepEqual(checkModules(m,42),[]);assert.equal(splitOutline(42,o).length,42);});
+test('indice di capitoli conserva la suddivisione originale',()=>assert.deepEqual(ranges(suggestModules(12,[{title:'Introduzione',page:1},{title:'Capitolo 2',page:7}])),[[1,6],[7,12]]));
+test('fusione conserva copertura, titolo e ID',()=>{const m=splitEven(10,4);const out=mergeAdjacent(m,0);assert.deepEqual(ranges(out),[[1,8],[9,10]]);assert.equal(out[0].id,m[0].id);assert.deepEqual(checkModules(out,10),[]);assert.equal(m[0].end,4);assert.throws(()=>mergeAdjacent(m,2));m[1].start=6;assert.throws(()=>mergeAdjacent(m,0));});
