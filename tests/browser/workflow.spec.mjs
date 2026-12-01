@@ -10,3 +10,21 @@ test('scambio ChatGPT: istruzioni, importazione, revisione e persistenza',async(
  await importFile(packet);await expect(page.locator('#bankCount')).toHaveText('1 domande · 0 approvate');await expect(page.locator('#split')).toBeDisabled();await page.getByRole('button',{name:'Approva domanda',exact:true}).click();await expect(page.locator('#bankCount')).toHaveText('1 domande · 1 approvate');await page.locator('#save').click();await expect(page.locator('#status')).toContainText('salvato');await importFile(packet);await expect(page.locator('#status')).toContainText('duplicata');await expect(page.locator('#bankCount')).toHaveText('1 domande · 1 approvate');
  const b=page.waitForEvent('download');await page.locator('#backup').click();const bytes=await readFile(await (await b).path());await page.reload();await page.getByRole('button',{name:/Manuale/}).click();await expect(page.locator('#bankCount')).toHaveText('1 domande · 1 approvate');await page.locator('#backupInput').setInputFiles({name:'backup.json',mimeType:'application/json',buffer:bytes});await expect(page.locator('#status')).toContainText('Backup importato');await expect(page.locator('#bankCount')).toHaveText('1 domande · 1 approvate');
 });
+
+test('PWA: manifest, uso offline e persistenza del progetto',async({page,context})=>{
+ await page.goto('./');
+ const manifest=await page.evaluate(async()=>await (await fetch('./manifest.webmanifest')).json());
+ expect(manifest.display).toBe('standalone');expect(manifest.scope).toBe('./');
+ await page.waitForFunction(()=>!!navigator.serviceWorker.controller,{},{timeout:45000});
+ await expect(page.locator('#pwaStatus')).toContainText('offline');
+ await context.setOffline(true);
+ try{
+   await page.reload();await expect(page.getByRole('heading',{name:'Laboratorio didattico'})).toBeVisible();
+   await page.locator('#pdfInput').setInputFiles({name:'Offline.pdf',mimeType:'application/pdf',buffer:await fixture()});
+   await expect(page.locator('#editor')).toBeVisible({timeout:30000});
+   await page.locator('#save').click();await expect(page.locator('#status')).toContainText('salvato');
+   await page.locator('#showPage').click();await expect(page.locator('#canvas')).toBeVisible();
+   const download=page.waitForEvent('download');await page.getByRole('button',{name:'Scarica dispensa 1'}).click();await download;
+   await page.reload();await page.getByRole('button',{name:/Offline/}).click();await expect(page.locator('#moduleCount')).toHaveText('1 dispense');
+ }finally{await context.setOffline(false);}
+});
