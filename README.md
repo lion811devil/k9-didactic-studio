@@ -1,4 +1,4 @@
-# K9 Academy · Didactic Studio — 1.1.1 LAB
+# K9 Academy · Didactic Studio — 1.1.2 LAB
 
 Applicazione indipendente per la preparazione dei materiali didattici. Non modifica K9 Area Studio Corsisti o K9 Academy Esami. Nessuna API AI: ChatGPT è utilizzato separatamente tramite scambio manuale di file. Questa versione include tutto il contenuto della v1.0.0.
 
@@ -43,3 +43,11 @@ Node 22: `npm install`, `npm test`, `npm run build`, `npm start`. Test browser: 
 Interfaccia blu reflex e rosso lava; icona K9 approvata. Il manifest e il service worker sono pubblicati sotto la stessa cartella GitHub Pages. Aprire online una prima volta e attendere la conferma di preparazione offline; poi installare tramite Chrome o Safari. Il build include il motore PDF e le sue risorse nel cache offline. ChatGPT continua a richiedere un passaggio esterno e una connessione. I dati IndexedDB non sono modificati; esportare comunque un backup prima di aggiornare. L'aggiornamento non forza il riavvio delle schede aperte: salvare, chiudere tutte le finestre e riaprire. La disponibilità offline dipende dalla conservazione del cache da parte del browser.
 
 Per indici composti prevalentemente da voci Slide/Diapositiva, la nuova importazione suggerisce blocchi da quattro pagine; il pulsante Usa indice PDF conserva l’opzione originale. Unisci ↓ accorpa dispense consecutive, solo se la banca è vuota. Nessuna modifica automatica ai progetti salvati. Non è analisi semantica.
+
+## v1.1.2 — Menu a tendina
+
+Tutte le sezioni funzionali sono richiudibili e una sola resta aperta. Il selettore rapido resta visibile durante lo scorrimento. «Chiudi» richiude tutto; le intestazioni continuano a mostrare i contatori e lo stato del progetto. Le modifiche non salvate rimangono in memoria quando si passa da una sezione all’altra; per conservarle dopo la chiusura dell’app occorre ancora usare Salva progetto. Aprire un progetto porta alla sezione Progetto didattico; importare domande apre la banca; Verifica pagina apre il documento originale. Nessuna modifica al database, ai formati, al motore didattico o al workflow Ubuntu 24.04.
+
+Test unitari: 31/31. I test browser GitHub sono aggiornati per la navigazione a tendina, con un nuovo scenario mobile. Il collaudo completo del build con le dipendenze PDF e Playwright npm resta demandato a GitHub Actions.
+
+Controllo sullo ZIP GitHub ricevuto: sei file da sostituire; tutti gli altri file applicativi e il workflow sono identici. Verificati 31 test unitari, sintassi JavaScript, ID univoci e corrispondenza delle nove sezioni con il selettore. Il tentativo di collaudo Chromium locale è stato bloccato dalla politica di navigazione dell’ambiente (ERR_BLOCKED_BY_ADMINISTRATOR); i quattro scenari browser devono quindi essere eseguiti su GitHub Actions.
