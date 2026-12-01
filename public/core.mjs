@@ -1,0 +1,37 @@
+import {normalizeBank} from './didactic.mjs';
+export const MAX_BYTES=40*1024*1024;
+export const MAX_PAGES=600;
+export const uid=()=>crypto.randomUUID();
+export const titleOf=(name)=>name.replace(/\.pdf$/i,'').replace(/[_-]+/g,' ').trim().slice(0,160)||'Nuovo progetto';
+export const cleanTitle=(s)=>String(s??'').trim().slice(0,160);
+export function splitEven(n,size=12){
+ if(!Number.isInteger(n)||n<1||n>MAX_PAGES||!Number.isInteger(size)||size<1)throw Error('Intervallo non valido');
+ const out=[];for(let start=1;start<=n;start+=size)out.push({id:uid(),title:`Dispensa ${String(out.length+1).padStart(2,'0')}`,start,end:Math.min(start+size-1,n)});return out;
+}
+export function splitOutline(n,outline){
+ const sorted=[...outline].filter(x=>Number.isInteger(x.page)&&x.page>=1&&x.page<=n&&cleanTitle(x.title)).sort((a,b)=>a.page-b.page);
+ const unique=sorted.filter((x,i)=>i===0||x.page!==sorted[i-1].page);
+ if(!unique.length)return splitEven(n);
+ if(unique[0].page>1)unique.unshift({page:1,title:'Introduzione'});
+ return unique.map((x,i)=>({id:uid(),title:cleanTitle(x.title),start:x.page,end:i+1<unique.length?unique[i+1].page-1:n}));
+}
+export function checkModules(modules,n){
+ const errors=[];const seen=new Set();let expected=1;
+ if(!Array.isArray(modules)||!modules.length)return ['Aggiungi almeno una dispensa.'];
+ for(const [i,m] of modules.entries()){
+  if(!m||typeof m.id!=='string'||seen.has(m.id))errors.push(`Dispensa ${i+1}: identificativo non valido.`);else seen.add(m.id);
+  if(!cleanTitle(m?.title))errors.push(`Dispensa ${i+1}: titolo mancante.`);
+  if(!Number.isInteger(m?.start)||!Number.isInteger(m?.end)||m.start<1||m.end>n||m.start>m.end){errors.push(`Dispensa ${i+1}: pagine non valide.`);continue;}
+  if(m.start!==expected)errors.push(`Dispensa ${i+1}: attesa pagina ${expected}, trovata ${m.start}.`);
+  expected=m.end+1;
+ }
+ if(expected!==n+1)errors.push('Le dispense devono coprire tutte le pagine del documento.');return errors;
+}
+export function filename(s){return cleanTitle(s).replace(/[^\p{L}\p{N} ._-]/gu,'_').replace(/^\.+/,'').slice(0,100)||'documento';}
+export function validateProject(p){
+ if(!p||p.schema!==1||typeof p.id!=='string'||!cleanTitle(p.title)||typeof p.sourceName!=='string'||!(p.pdf instanceof Blob)||p.pdf.size<5||p.pdf.size>MAX_BYTES||!Array.isArray(p.pages)||!p.pages.length||p.pages.length>MAX_PAGES||!p.pages.every(x=>typeof x==='string')||!Array.isArray(p.outline)||!p.outline.every(o=>o&&typeof o.title==='string'&&Number.isInteger(o.page)&&o.page>=1&&o.page<=p.pages.length)||checkModules(p.modules,p.pages.length).length)throw Error('Progetto non valido o incompatibile.');
+ return p;
+}
+export function normalizeProject(p){validateProject(p);return {schema:1,id:p.id,title:cleanTitle(p.title),sourceName:p.sourceName.slice(0,240),pdf:p.pdf,pages:p.pages,outline:p.outline.map(o=>({title:cleanTitle(o.title),page:o.page})),modules:p.modules.map(m=>({id:m.id,title:cleanTitle(m.title),start:m.start,end:m.end})),bank:normalizeBank(p.bank,p),createdAt:typeof p.createdAt==='string'?p.createdAt:new Date().toISOString(),updatedAt:new Date().toISOString()};}
+export function arrayToBase64(bytes){let s='';for(let i=0;i<bytes.length;i+=16384)s+=String.fromCharCode(...bytes.subarray(i,i+16384));return btoa(s);}
+export function base64ToArray(s){if(typeof s!=='string'||s.length>Math.ceil(MAX_BYTES/3)*4)throw Error('Backup troppo grande o non valido');const b=atob(s);return Uint8Array.from(b,c=>c.charCodeAt(0));}
