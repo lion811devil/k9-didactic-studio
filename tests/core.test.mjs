@@ -1,0 +1,16 @@
+import {test} from 'node:test';import assert from 'node:assert/strict';import {splitEven,splitOutline,checkModules,normalizeProject,titleOf,filename,arrayToBase64,base64ToArray} from '../public/core.mjs';
+const ranges=m=>m.map(x=>[x.start,x.end]);
+test('blocchi coprono tutte le pagine',()=>assert.deepEqual(ranges(splitEven(25,12)),[[1,12],[13,24],[25,25]]));
+test('una pagina',()=>assert.deepEqual(ranges(splitEven(1)),[[1,1]]));
+test('rifiuta intervalli invalidi',()=>{for(const x of [0,601,1.5])assert.throws(()=>splitEven(x));assert.throws(()=>splitEven(2,0));});
+test('indice con introduzione e doppioni',()=>assert.deepEqual(ranges(splitOutline(10,[{title:'A',page:3},{title:'B',page:3},{title:'C',page:7}])),[[1,2],[3,6],[7,10]]));
+test('indice assente',()=>assert.deepEqual(ranges(splitOutline(13,[])),[[1,12],[13,13]]));
+test('piano valido',()=>assert.deepEqual(checkModules(splitEven(25),25),[]));
+test('rileva sovrapposizioni',()=>{const m=splitEven(25);m[1].start=12;assert.ok(checkModules(m,25).length);});
+test('rileva lacune',()=>{const m=splitEven(25);m[1].start=14;assert.ok(checkModules(m,25).length);});
+test('rileva pagine mancanti in coda',()=>assert.ok(checkModules(splitEven(24),25).length));
+test('rileva ID duplicati e titoli vuoti',()=>{const m=splitEven(25);m[1].id=m[0].id;m[1].title=' ';assert.equal(checkModules(m,25).length,2);});
+test('normalizza progetto',()=>{const p=normalizeProject({schema:1,id:'a',title:' Prova ',sourceName:'prova.pdf',pdf:new Blob(['%PDF-test']),pages:['test'],outline:[],modules:splitEven(1)});assert.equal(p.title,'Prova');assert.equal(p.schema,1);});
+test('rifiuta schema errato',()=>assert.throws(()=>normalizeProject({schema:2})));
+test('base64 conserva dati',()=>{const b=Uint8Array.from({length:40000},(_,i)=>i%256);assert.deepEqual(base64ToArray(arrayToBase64(b)),b);});
+test('nomi file sicuri',()=>{assert.equal(titleOf('Manuale_01.pdf'),'Manuale 01');assert.ok(!filename('../../prova').includes('/'));});
