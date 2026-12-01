@@ -75,3 +75,15 @@ Collaudo locale: 44 test unitari. Test browser GitHub: mantenuti i quattro prece
 ### Collaudo e aggiornamento
 
 55 test unitari superati (44 precedenti, 11 nuovi). Sintassi JavaScript e corrispondenza degli ID HTML verificate. Il sesto scenario browser verifica le tre tipologie, il round-trip del modulo PDF, archivio, riapertura e backup. Il build e i test browser non sono stati eseguiti localmente: npm non risolve il dominio del registro e Chromium blocca la navigazione a localhost. Verificare su GitHub Actions prima di utilizzare la versione. L’aspetto effettivo dei nuovi PDF e la compatibilità con lettori Android/iPhone non sono ancora collaudati. Nessuna nuova dipendenza, nessun servizio a pagamento. Non sostituire `pages.yml` (Ubuntu 24.04). Prima di aggiornare esportare un backup dalla v1.2.0; non cancellare i dati del browser e non disinstallare la PWA. La versione precedente non conosce l’archivio: non tornare indietro senza un backup della nuova versione.
+
+## Versione 1.3.1 — Interfaccia essenziale
+
+- Eliminato il timer dall’interfaccia e dal flusso di valutazione: le nuove prove partono senza attese e si correggono solo su richiesta. I vecchi metadati delle prove restano leggibili per compatibilità con i backup, senza applicare scadenze.
+- Quiz: ambito, numero, corsista e soglia subito visibili; difficoltà, tipologia e logo in Opzioni avanzate; generazione multipla in un pannello separato.
+- Laboratorio: tipologie e formulazioni richiudibili, tutte attive inizialmente. Dispense: piano tematico richiudibile. Banca: export e svuotamento in un pannello separato. Progetto: impostazioni e cancellazione raccolte in un pannello. Rimossi i promemoria sulle prossime fasi.
+- Nessuna modifica al formato del database, PDF, PWA, logo o workflow. Esporta un backup prima di aggiornare.
+- Test unitari e sintassi controllati localmente; test browser da eseguire su GitHub Actions.
+
+## Versione 1.3.2 — Selezione pagine (cumulativa dalla 1.3.0)
+
+Prima di caricare il PDF, lascia vuoto il campo Pagine da utilizzare per analizzare tutto il documento, oppure inserisci intervalli e pagine fisiche, es. `5-12, 18, 25-30`. Doppioni vengono unificati e le pagine ordinate. Intervalli inesistenti o invertiti vengono rifiutati. Il PDF completo rimane disponibile per anteprima e download; viene estratto il testo delle sole pagine selezionate. La numerazione fisica non cambia. Le dispense non attraversano pagine escluse; i piani tematici, i pacchetti domande e le esportazioni rispettano la selezione. La selezione è salvata nel progetto e nel backup. Per cambiarla dopo l’importazione, crea un nuovo progetto dallo stesso PDF, così non si alterano domande o prove già archiviate. I vecchi progetti continuano a utilizzare tutte le pagine. Mantiene tutte le semplificazioni della 1.3.1, compresa la rimozione del timer.
