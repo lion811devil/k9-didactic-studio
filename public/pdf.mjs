@@ -8,3 +8,21 @@ export async function inspectPdf(blob,onProgress=()=>{}){const {doc,task}=await 
  return {pages,outline};}finally{await task.destroy();}}
 export async function renderPage(blob,n,canvas){const {doc,task}=await load(blob);try{const p=await doc.getPage(n);const base=p.getViewport({scale:1});const scale=Math.min(2,1200/base.width,1600/base.height);const viewport=p.getViewport({scale});canvas.width=Math.ceil(viewport.width);canvas.height=Math.ceil(viewport.height);await p.render({canvasContext:canvas.getContext('2d'),viewport}).promise;}finally{await task.destroy();}}
 export async function extractPdf(blob,start,end){const {PDFDocument}=await writer();const source=await PDFDocument.load(await blob.arrayBuffer());if(start<1||end>source.getPageCount()||start>end)throw Error('Intervallo PDF non valido');const out=await PDFDocument.create();for(const page of await out.copyPages(source,Array.from({length:end-start+1},(_,i)=>start+i-1)))out.addPage(page);return new Blob([await out.save()],{type:'application/pdf'});}
+
+// Produce printable A4 worksheets and separate answer/report files locally.
+export async function makeQuizPDF(quiz,kind,result){
+ const {PDFDocument,StandardFonts,rgb}=await writer(),doc=await PDFDocument.create();
+ const regular=await doc.embedFont(StandardFonts.Helvetica),bold=await doc.embedFont(StandardFonts.HelveticaBold);
+ let page,y;const width=595.28,height=841.89,margin=44;
+ // Standard PDF fonts support WinAnsi. Preserve supported glyphs; mark others visibly.
+ const safe=(s,font)=>Array.from(String(s).replace(/\s+/gu,' '),c=>{try{font.encodeText(c);return c;}catch{return '?';}}).join('');
+ function newPage(){page=doc.addPage([width,height]);page.drawText('K9 ACADEMY  |  DIDACTIC STUDIO',{x:margin,y:height-39,size:11,font:bold,color:rgb(.09,.16,.5)});page.drawLine({start:{x:margin,y:height-48},end:{x:width-margin,y:height-48},thickness:2,color:rgb(.78,.18,.15)});y=height-72;}
+ function line(s,font=regular,size=11,indent=0){const text=safe(s,font),max=width-margin*2-indent;let row='';function flush(){if(y<52)newPage();page.drawText(row,{x:margin+indent,y,size,font});y-=size+5;row='';}for(const c of text){if(row&&font.widthOfTextAtSize(row+c,size)>max){const i=row.lastIndexOf(' ');if(i>0){const tail=row.slice(i+1);row=row.slice(0,i);flush();row=tail;}else flush();}row+=c;}if(row)flush();else y-=size+5;}
+ newPage();line(quiz.title,bold,16);line(kind==='sheet'?'Scheda di esercitazione':kind==='key'?'Soluzioni riservate al docente':'Report valutativo',bold,14);line(`Data: ${new Date(quiz.createdAt).toLocaleDateString('it-IT')}  |  Domande: ${quiz.questions.length}`);if(kind==='sheet')line('Nome e cognome: __________________________________________');if(kind==='report')line(`Corrette: ${result.correct}/${result.total}  |  Punteggio: ${result.percent}%  |  Omesse: ${result.unanswered}`,bold);y-=12;
+ for(const [i,q] of quiz.questions.entries()){
+  if(kind==='report'&&result.rows[i].correct)continue;
+  if(y<155)newPage();line(`${i+1}. ${q.question}`,bold);if(kind==='sheet'){line(q.type==='multiple'?'Seleziona tutte le risposte corrette.':'Seleziona una sola risposta.',regular,10);q.options.forEach((v,j)=>line(`[ ] ${String.fromCharCode(65+j)}. ${v}`,regular,11,8));}else{if(kind==='report')line('Risposta data: '+(result.rows[i].selected.map(j=>q.options[j]).join(' | ')||'Omessa'));line('Corretta: '+q.correct.map(j=>`${String.fromCharCode(65+j)}. ${q.options[j]}`).join(' | '),bold);line('Spiegazione: '+q.explanation);line('Fonte: pagina '+q.page+' - '+q.evidence,regular,10);}y-=12;
+ }
+ if(kind==='report'&&result.correct===result.total)line('Nessuna risposta errata.');
+ for(const [i,p] of doc.getPages().entries())p.drawText(`${i+1} / ${doc.getPageCount()}`,{x:width-margin-45,y:28,size:9,font:regular});return new Blob([await doc.save()],{type:'application/pdf'});
+}
