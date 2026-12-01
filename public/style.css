@@ -7,3 +7,19 @@ header{background:linear-gradient(112deg,#121f68 0%,#1837ba 68%,#242879 100%);bo
 
 /* Riduce lo scorrimento sul telefono, mantenendo campi e pulsanti accessibili. */
 @media(max-width:760px){.module{gap:6px;padding:9px 0}.module label{margin-bottom:0}.module .actions{gap:6px}.module .actions button{min-height:42px}.moduleTitle input{font-size:15px}.sectionhead{flex-wrap:wrap}.install-panel{border-left-color:#e44332}}
+
+/* v1.1.2 — navigazione compatta, una sola sezione aperta. */
+.layout{display:block}.section-menu.panel{padding:0;margin:0 0 8px;scroll-margin-top:var(--nav-offset,100px)}
+.section-menu>summary{display:flex;align-items:center;gap:8px;min-height:54px;padding:12px 14px;list-style:none;border-radius:9px;color:var(--ink);font-size:15px;font-weight:700;cursor:pointer}
+.section-menu>summary::-webkit-details-marker{display:none}
+.section-menu>summary::after{content:'';flex:0 0 8px;height:8px;border-right:2px solid var(--green);border-bottom:2px solid var(--green);transform:rotate(45deg);margin:0 3px 4px 5px}
+.section-menu[open]>summary{background:#edf1ff;color:#172a80;border-radius:9px 9px 0 0;border-bottom:1px solid var(--line);box-shadow:inset 4px 0 #e44332}
+.section-menu[open]>summary::after{transform:rotate(225deg);margin-bottom:-4px}
+.section-label{flex:1;min-width:0;overflow-wrap:anywhere}.section-menu>summary .pill{white-space:normal;text-align:right;font-size:11px;max-width:45%}
+.section-body{padding:14px;min-width:0}.section-body .roadmap{border:0;margin:0;padding:0;flex-direction:column}.section-body>p:first-child{margin-top:0}
+.quick-nav{position:sticky;top:0;z-index:5;background:var(--paper);padding:8px 0;margin:0 0 8px;box-shadow:0 5px 8px -8px #14203d}
+.quick-controls{display:flex;align-items:center;gap:8px}.quick-controls select{flex:1;min-width:0;font-weight:650;color:#172a80}.quick-controls button{flex-shrink:0}
+.quick-nav #status:not(:empty){margin:6px 0 0;padding:7px 10px;max-height:76px;overflow:auto;overflow-wrap:anywhere;font-size:12px}
+.sr-only{position:absolute;width:1px;height:1px;padding:0;margin:-1px;overflow:hidden;clip-path:inset(50%);white-space:nowrap;border:0}
+.install-menu .section-body p{font-size:13px;color:var(--muted);line-height:1.5}.install-menu .section-body details{margin-top:8px}
+@media(max-width:760px){main{padding-top:14px}.intro{margin-bottom:10px}.intro p:not(.eyebrow){font-size:13px;line-height:1.45}.section-menu>summary{font-size:14px;min-height:52px;padding:10px 12px}.section-body{padding:12px}.section-menu>summary .pill{font-size:10px;padding:4px 6px}}
