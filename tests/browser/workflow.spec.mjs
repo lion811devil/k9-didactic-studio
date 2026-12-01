@@ -13,11 +13,15 @@ test('scambio ChatGPT: istruzioni, importazione, revisione e persistenza',async(
 });
 
 test('PWA: manifest, uso offline e persistenza del progetto',async({page,context})=>{
+ test.setTimeout(120000);
  await page.goto('./');
  const manifest=await page.evaluate(async()=>await (await fetch('./manifest.webmanifest')).json());
  expect(manifest.display).toBe('standalone');expect(manifest.scope).toBe('./');
- await page.waitForFunction(()=>!!navigator.serviceWorker.controller,{},{timeout:45000});
- await expect(page.locator('#pwaStatus')).toContainText('offline');
+ // Polling dal runner Playwright: non usa eval nel contesto della pagina.
+ await expect.poll(() => page.evaluate(() => Boolean(navigator.serviceWorker.controller)), {
+   message: 'Il service worker deve controllare la pagina prima della prova offline', timeout:45000
+ }).toBe(true);
+ await expect(page.locator('#pwaStatus')).toHaveText(/^(App installata\. )?Risorse locali pronte per l’uso offline\.$/, {timeout:10000});
  await context.setOffline(true);
  try{
    await page.reload();await expect(page.getByRole('heading',{name:'Laboratorio didattico'})).toBeVisible();
