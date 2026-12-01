@@ -30,3 +30,13 @@ textarea{font:inherit;width:100%;min-height:76px;border:1px solid #b8c5e0;border
 
 /* v1.3.1: comandi essenziali, strumenti facoltativi richiudibili. */
 .subpanel{margin:8px 0;border:1px solid var(--line);border-radius:8px;background:#f8f9fd}.subpanel>summary{padding:12px;min-height:44px;color:#172a80;font-weight:650;line-height:1.35}.subpanel[open]>summary{border-bottom:1px solid var(--line)}.subpanel-body{padding:10px 12px}.subpanel-body.actions{margin:0}.compact-grid{grid-template-columns:repeat(2,minmax(0,1fr));gap:8px}.compact-grid label{min-width:0}.compact-grid label input,.compact-grid label select{width:100%}.main-actions button{flex:1 1 145px}.quiz-card{padding:10px 8px}.quiz-card .choice{margin:0;min-height:42px;padding:8px 2px}.quiz-card .hint{margin:6px 0}.quiz-card legend{line-height:1.4;padding:0 4px}@media(max-width:350px){.compact-grid{grid-template-columns:1fr}}
+
+/* v1.3.3: help on demand, compact and consistent with the accordion layout. */
+.section-help{margin:0 0 12px;border:1px solid #d6deef;border-radius:10px;background:#f5f7fc;color:#24345f;padding:0 12px;}
+.section-help>summary{cursor:pointer;padding:9px 0;font-size:.88rem;font-weight:600;}
+.section-help>p{margin:0 0 12px;font-size:.87rem;line-height:1.55;}
+.plan-edit-tools{margin-bottom:8px;}
+#planDraftActions{padding:10px;border:1px solid #aebdec;border-radius:10px;background:#f2f5ff;}
+#planDraftActions .hint{margin-top:0;}
+
+.plan-pending{margin:5px 0;padding:7px 10px;border-left:3px solid var(--gold);background:#fff;font-size:.8rem;color:var(--ink);}

@@ -92,7 +92,6 @@ export function makePlanPrompt(p){
  if(prompt.length>1000000)throw Error('Documento troppo esteso per il piano tematico in un unico invio.');return prompt;
 }
 export function importTopicPlan(obj,p,makeId=()=>crypto.randomUUID()){
- if(p.bank?.length)throw Error('Piano bloccato: esporta un backup e svuota la banca prima di sostituirlo.');
  if(obj?.format!==PLAN_FORMAT||obj.projectId!==p.id||obj.pageCount!==p.pages.length||!Array.isArray(obj.modules)||!obj.modules.length||obj.modules.length>p.pages.length)throw Error('Piano incompatibile');
  const coverage=checkCoverage(obj.modules,p.selectedPages,p.pages.length);if(coverage)throw Error(coverage);const ids=new Set();const modules=obj.modules.map(m=>{const title=str(m?.title,'Titolo',160);const id=makeId();if(ids.has(id))throw Error('ID duplicato');ids.add(id);return {id,title,start:m.start,end:m.end};});return modules;
 }
