@@ -1,4 +1,4 @@
-import {createQuiz,gradeQuiz} from './quiz.mjs';
+import {createQuiz,gradeQuiz,distinctQuizzes} from './quiz.mjs';
 export const MAX_ARCHIVE=100;
 export const MAX_ARCHIVE_QUESTIONS=3000;
 const uuid=/^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i;
@@ -11,7 +11,12 @@ export function normalizeArchive(a=[]){if(!Array.isArray(a)||a.length>MAX_ARCHIV
 export function newRecord(p,config,opts={}){const s=settings({...opts,minutes:0}),q=createQuiz(p,config);return normalizeRecord({...q,id:crypto.randomUUID(),...s,candidate:String(opts.candidate??'').trim().slice(0,160),state:'draft',answers:{}});}
 export function completeRecord(r,answers,candidate=r.candidate,source='app',now=new Date().toISOString()){if(r.state!=='draft')throw Error('Prova già corretta.');return normalizeRecord({...r,answers,candidate:String(candidate??'').trim().slice(0,160),state:'graded',gradedAt:now,source});}
 export function verdict(r){const result=gradeQuiz(r,r.answers);return {...result,passed:result.correct*100>=r.threshold*result.total};}
-export function batchRecords(p,config,opts,n){if(!Number.isInteger(n)||n<1||n>10)throw Error('Genera da 1 a 10 schede.');const out=[],seen=new Set();for(let i=0;i<n;i++){let found=false;for(let j=0;j<100;j++){const r=newRecord(p,config,opts),sig=JSON.stringify(r.questions.map(q=>[q.id,q.options]));if(seen.has(sig))continue;seen.add(sig);out.push(r);found=true;break;}if(!found)throw Error('Banca troppo piccola per generare schede differenti.');}return out;}
+export function batchRecords(p,config,opts,n,random=Math.random){
+ if(!Number.isInteger(n)||n<1||n>10)throw Error('Genera da 1 a 10 schede.');
+ const history=p.assessments||[],s=settings({...opts,minutes:0});
+ const quizzes=distinctQuizzes(p,config,n,history,random);
+ return quizzes.map(q=>normalizeRecord({...q,id:crypto.randomUUID(),...s,candidate:String(opts.candidate??'').trim().slice(0,160),state:'draft',answers:{}}));
+}
 export function stats(archive){const counts=new Map();for(const r of archive.filter(x=>x.state==='graded'))for(const row of verdict(r).rows){const q=row.question,k=JSON.stringify([q.id,q.question,q.options.slice().sort(),q.correct.map(i=>q.options[i]).sort()]);const s=counts.get(k)||{id:k,question:q.question,total:0,wrong:0,omitted:0};s.total++;s.wrong+=!row.correct;s.omitted+=row.unanswered;counts.set(k,s);}return [...counts.values()].sort((a,b)=>b.wrong-a.wrong||b.total-a.total);}
 export function fieldNames(r){return ['k9_id','k9_candidate',...r.questions.flatMap((q,i)=>q.type==='multiple'?q.options.map((_,j)=>`q${i}_${j}`):[`q${i}`])];}
 // ZIP stored (no extra dependency); UTF-8 filenames, CRC32, local + central directory.
