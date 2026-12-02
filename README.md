@@ -1,4 +1,25 @@
-# K9 Academy · Didactic Studio — 1.2.0 LAB
+# Aggiornamento 1.4.1 – Percorso didattico guidato
+
+Pacchetto cumulativo per la repository 1.3.3: include tutte le modifiche della 1.4.0 non ancora installata. Non occorre caricare prima la 1.4.0.
+
+## Procedura essenziale
+
+1. **Progetto:** apri un progetto esistente o carica un PDF con le pagine desiderate. Controlla il titolo. Il pulsante di avanzamento salva le modifiche valide prima di passare alla fase successiva.
+2. **Dispense:** controlla gli intervalli e modifica titoli o suddivisione. La visualizzazione è paginata a sei dispense; gli indici e le pagine fisiche non cambiano. Se esiste già una banca, usa Modifica dispense, poi Applica o Annulla. Il percorso segnala piani incompleti e modifiche non applicate.
+3. **Generazione:** scegli il materiale e i parametri, scarica o copia le istruzioni, apri ChatGPT e invia manualmente le istruzioni e il PDF autorizzato. Importa il JSON ricevuto. Non vengono inviati documenti in automatico. I pacchetti nuovi hanno un identificativo che consente il controllo dei parametri richiesti. Le domande valide entrano come bozze; le anomalie possono essere esportate.
+4. **Revisione:** cerca, controlla, modifica e approva le domande. La verifica della fonte offre un ritorno diretto alla banca. Il percorso non approva automaticamente: per proseguire occorre almeno una domanda approvata. Il pulsante di avanzamento salva le modifiche valide.
+5. **Quiz ed esami:** verifica il numero di famiglie disponibili, genera una prova, compila e correggi nell’app oppure esporta la scheda PDF e importa quella restituita. Le prove sono archiviate dalla generazione, anche se ancora da correggere. Nessun timer.
+6. **Archivio:** consulta prove e statistiche, riapri una prova o esporta un report. Puoi tornare ai quiz in ogni momento.
+
+Il percorso è consigliato, non un blocco rigido: i cinque pulsanti di area e il selettore consentono di raggiungere direttamente gli strumenti esistenti, comprese installazione e impostazioni. Il salvataggio rapido e il backup manuale rimangono disponibili. Non cambiano schema IndexedDB, workflow GitHub Pages, motore PDF, iconografia e CSP. Le spiegazioni richiudibili rimangono nelle dieci sottosezioni. L'avanzamento non sostituisce la verifica didattica delle fonti. I pacchetti legacy senza identificativo restano importabili, con indicazione esplicita che i parametri originali non sono verificabili.
+
+### Installazione e collaudo
+
+Esportare prima un backup. Applicare solo i file inclusi nello ZIP 1.4.1 nelle cartelle corrispondenti. Non sostituire `.github/workflows/pages.yml`. `npm test` e `node --check` sono stati eseguiti con Node 22. Il registro npm non era raggiungibile; l'accesso HTTP locale di Chromium è stato bloccato dall'ambiente. Il build completo, la suite browser e la prova PWA devono essere confermati su GitHub Actions. Il nuovo scenario browser è incluso, non dichiarato superato.
+
+---
+
+# K9 Academy · Didactic Studio — 1.4.0 LAB
 
 Applicazione indipendente per la preparazione dei materiali didattici. Non modifica K9 Area Studio Corsisti o K9 Academy Esami. Nessuna API AI: ChatGPT è utilizzato separatamente tramite scambio manuale di file. Questa versione include tutto il contenuto della v1.0.0.
 
@@ -91,3 +112,10 @@ Prima di caricare il PDF, lascia vuoto il campo Pagine da utilizzare per analizz
 
 ## v1.3.3 — Guida per sezione e modifica protetta del piano
 Ogni sezione contiene una guida richiudibile. Se il progetto contiene domande, aprire **03 · Suddivisione dispense → Modifica dispense**. Si lavora su una copia del piano, con **Applica modifiche** e **Annulla modifiche**. Il nuovo piano deve coprire esattamente le pagine selezionate: nessuna lacuna, sovrapposizione o pagina esclusa. All’applicazione, le domande vengono ricollegate alla dispensa che contiene la pagina fisica citata; ID, contenuto, citazioni e approvazioni restano invariati. Le prove storiche non vengono riscritte. Il piano viene salvato in IndexedDB solo dopo la validazione completa; eventuali errori non cancellano i dati. I pacchetti di domande generati prima della modifica degli intervalli devono essere rigenerati se non corrispondono più al piano. La selezione iniziale delle pagine resta immutabile.
+
+## v1.4.0 — Cinque aree operative e generazione più controllata
+- Navigazione Progetti, Dispense, Laboratorio, Quiz e Archivio; il selettore conserva i singoli pannelli e l’installazione. Salvataggio rapido del progetto aperto.
+- Banca: ricerca per testo, famiglia e pagina; spiegazioni e citazioni richiudibili. Quiz: disponibilità di famiglie approvate prima di generare.
+- Nuove istruzioni con identificativo della richiesta salvato localmente: quantità massima per pacchetto, tipo, formulazione e difficoltà specifica verificati all’importazione. I pacchetti precedenti senza identificativo restano importabili con avviso di mancata verifica dei parametri. Se il codice richiesta non è disponibile o il piano cambia, rigenerare le istruzioni. I metadati delle richieste non fanno parte del backup.
+- Importazione selettiva: progetto e piano devono corrispondere; le righe valide sono bozze, le anomalie sono scaricabili come rapporto JSON (non direttamente reimportabile come banca). Nessuna approvazione automatica; la verifica semantica rimane del docente.
+- Nessuna modifica allo schema del database o al motore PDF; nessun costo API. Verificare il browser su GitHub Actions.
