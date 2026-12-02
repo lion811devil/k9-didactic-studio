@@ -1,4 +1,33 @@
-# Aggiornamento v1.5.0 — Affidabilità e flusso essenziale
+# K9 Didactic Studio v1.6.0 — Registro corsisti e affidabilità
+
+Aggiornamento cumulativo per v1.5.0 (base e6d542d). Caricare tutti i file dello ZIP in un unico commit. Esportare prima un backup. Non modificare workflow, CSP, icone, PWA o dipendenze.
+
+## Procedura per le schede nominative
+
+1. Aprire progetto → Quiz ed esami → Generazione multipla ZIP → Registro corsisti.
+2. Inserire un nome e cognome per riga e premere Aggiungi al registro. Ogni corsista riceve un codice K9-C seguito da 32 caratteri esadecimali (UUID). I primi dieci nuovi nominativi vengono selezionati automaticamente. È possibile selezionare altri nominativi oppure riutilizzare esplicitamente le identità di un altro progetto, preservando il codice. Il registro è locale al progetto; persone omonime non vengono fuse automaticamente. La rinomina non modifica il codice o le prove già create. La disattivazione preserva lo storico.
+3. Configurare numero quesiti, filtri, quote e soglia; Genera schede ZIP produce una scheda per selezionato (massimo 10 per lotto). Il numero è automatico. Se nessuno è selezionato, la generazione libera precedente resta disponibile.
+4. Nei PDF nominativi nome, codice corsista e codice prova sono campi di sola lettura; i campi risposta restano compilabili. Il codice prova è diverso per ogni scheda. I PDF nelle cartelle schede e soluzioni-docente hanno nomi contenenti nome, codice corsista e codice prova. Distribuire solo schede. L'importazione confronta codice prova e codice corsista e conserva il nominativo registrato; i campi di sola lettura non sono una firma digitale né una protezione crittografica contro la manomissione.
+5. Archivio → Storico corsisti mostra conteggi e media; il nome apre la ricerca per codice. Correzione singola e multipla restano attive. I PDF e le prove precedenti senza codice corsista rimangono compatibili, ma non vengono associati automaticamente a un nominativo omonimo.
+
+## Correttivi e altre migliorie
+
+- Registro di unicità delle schede, indipendente dall'archivio: conservato nei backup; migrazione delle prove ancora presenti. Anche dopo eliminazione della prova il generatore non ripete la firma visibile. Ambito: progetto corrente, fino a 20.000 firme o 20 MiB; al limite il salvataggio viene bloccato. Non è possibile recuperare firme di prove eliminate prima della migrazione, né coordinare copie indipendenti dello stesso progetto. La generazione tenta prima contenuti diversi, poi ordine, poi alternative. Le quote vengono controllate tenendo conto delle famiglie concettuali condivise.
+- Revisione del progetto verificata nella stessa transazione IndexedDB per evitare sovrascritture concorrenti tra finestre v1.6.0. In caso di conflitto esportare il lavoro locale e riaprire il progetto aggiornato. Salvataggio delle risposte prima dell'apertura di un'altra prova; impostazione autosalvataggio conservata sul dispositivo. Chiudere tutte le finestre delle versioni precedenti prima di aggiornare.
+- Backup globale da Progetti: include tutti i progetti, PDF originali, registri, richieste, prove, firme, configurazione salvata per progetto. Limite 200 MiB; il ripristino verifica tutti i PDF e crea copie in una singola transazione senza sovrascrivere. Le preferenze del browser (autosalvataggio e riapertura) sono locali al dispositivo. Il backup singolo resta disponibile. Conservare i backup in luogo riservato: contengono nominativi, domande e valutazioni.
+- SHA-256 già presente nelle esportazioni banca: se corrisponde al PDF attuale si accettano anche file sorgente rinominati. Le banche storiche prive di impronta richiedono ancora il nome originale. Non equivale a verifica semantica delle risposte.
+- Laboratorio: conteggio per dispensa, selezione di quella con meno quesiti e testo utile, elenco richieste pendenti e scaricamento delle istruzioni per la quantità residua (solo se il piano coincide). I conteggi non certificano la copertura semantica. Scambio ChatGPT rimane manuale, senza API.
+- Quiz: tre profili rapidi e una configurazione personalizzata memorizzabile per progetto. Quote facili/medie/difficili, filtri e soglia modificabili; profili non garantiscono equivalenza psicometrica. I limiti esistenti dell'archivio (100 prove, 3.000 quesiti e 15 MiB) rimangono; nuovi loghi vengono ridimensionati a 192 px e il logo predefinito viene riutilizzato in memoria nel lotto. Non vengono ricompressi i loghi storici.
+- Richiesta di conservazione persistente al browser, quando disponibile; non sostituisce un backup. Nessuna nuova dipendenza, nessun servizio a pagamento. Nessun timer.
+
+## Verifiche
+
+Eseguire `npm test` (123 test) e, su GitHub Actions, `npm run test:browser` (12 scenari). Il nuovo scenario verifica PDF nominativi, campi, correzione multipla, registro e backup globale. Il collaudo browser e il build completo non sono stati eseguiti localmente perché npm non dispone delle dipendenze e Chromium blocca la navigazione locale. Verificare su smartphone anche il rendering dei PDF e i campi AcroForm con lettore compatibile.
+
+---
+
+## Note storiche v1.5.0
+
 
 Aggiornamento cumulativo per la v1.4.2 (commit base `9ee2f8e`). Nessun cambio a IndexedDB, workflow GitHub Pages, CSP, PWA, dipendenze o icone. Prima di caricare, esportare un backup. Non caricare singoli blocchi in commit separati: applicare tutti i file con un solo commit.
 
