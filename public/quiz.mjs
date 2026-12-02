@@ -1,5 +1,6 @@
 import {compact,normalizeBank} from './didactic.mjs';
 const familyKey=q=>compact(q.family).toLocaleLowerCase('it').replace(/[\p{P}\p{S}]/gu,' ').replace(/\s+/gu,' ').trim();
+export function availableQuestions(bank,{moduleId='all',difficulty='all',type='all'}={}){return new Set((bank||[]).filter(q=>q.status==='approved'&&(moduleId==='all'||q.moduleId===moduleId)&&(difficulty==='all'||q.difficulty===difficulty)&&(type==='all'||q.type===type)).map(q=>familyKey(q)||q.id)).size;}
 function shuffle(items,random){const a=[...items];for(let i=a.length-1;i>0;i--){const j=Math.floor(random()*(i+1));[a[i],a[j]]=[a[j],a[i]];}return a;}
 export function createQuiz(p,{count,moduleId='all',difficulty='all',type='all'},random=Math.random){
  if(!Number.isInteger(count)||count<1||count>100)throw Error('Scegli da 1 a 100 domande.');
