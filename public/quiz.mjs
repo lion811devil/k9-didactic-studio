@@ -39,18 +39,27 @@ function* permutations(items,prefix=[]){
  if(!items.length){yield prefix;return;}
  for(let i=0;i<items.length;i++)yield* permutations([...items.slice(0,i),...items.slice(i+1)],[...prefix,items[i]]);
 }
-function* selections(groups,count){for(const combo of combinations(groups,count))yield* product(combo);}
+function* selections(groups,count,quota=null,keyOf=q=>q.difficulty){
+ if(!quota){for(const combo of combinations(groups,count))yield* product(combo);return;}
+ // Match category slots to distinct families. Prune impossible branches before enumerating.
+ function possible(start,left){const slots=Object.entries(left).flatMap(([k,n])=>Array(n).fill(k)),matched=new Map();const keys=groups.map(g=>new Set(g.map(keyOf)));function assign(k,seen){for(let i=start;i<groups.length;i++)if(keys[i].has(k)&&!seen.has(i)){seen.add(i);if(!matched.has(i)||assign(matched.get(i),seen)){matched.set(i,k);return true;}}return false;}return slots.every(k=>assign(k,new Set()));}
+ function* visit(start,left,prefix){if(prefix.length===count){yield prefix;return;}if(!possible(start,left))return;for(let i=start;i<=groups.length-(count-prefix.length);i++)for(const q of groups[i]){const k=keyOf(q);if(!(left[k]>0))continue;yield* visit(i+1,{...left,[k]:left[k]-1},[...prefix,q]);}}
+ yield* visit(0,quota,[]);
+}
 function alternatives(q,random){const indices=q.options.map((_,i)=>i);return q.type==='boolean'?[reorder(q,indices)]:Array.from(permutations(shuffle(indices,random)),a=>reorder(q,a));}
 export function distinctQuizzes(p,config,n,history=p.assessments||[],random=Math.random){
  const original=candidatesFor(p,config),sets=new Set(),orders=new Set(),visible=new Set(),usage=new Map();
  function remember(qs){sets.add(setKey(qs));orders.add(orderKey(qs));visible.add(sheetSignature(qs));for(const q of qs){const k=questionKey(q);usage.set(k,(usage.get(k)||0)+1);}}
  for(const r of history)remember(r.questions);
  const used=q=>usage.get(questionKey(q))||0, out=[];
+ let quota=config.quotas||null,keyOf=q=>q.difficulty;
+ if(quota&&(!Object.values(quota).every(n=>Number.isInteger(n)&&n>=0)||Object.values(quota).reduce((a,b)=>a+b,0)!==config.count))throw Error('Quote prova non valide.');
+ if(config.balanced){const first=selections(shuffle(original,random).map(g=>shuffle(g,random)),config.count,quota,keyOf).next().value;if(!first)throw Error('Banca insufficiente per le quote richieste.');keyOf=q=>JSON.stringify([q.difficulty,q.moduleId,q.type]);quota={};for(const q of first){const k=keyOf(q);quota[k]=(quota[k]||0)+1;}}
  for(let i=0;i<n;i++){
   // Least-used questions first; shuffle ties to avoid a fixed question pattern.
   const groups=shuffle(original,random).map(g=>shuffle(g,random).sort((a,b)=>used(a)-used(b))).sort((a,b)=>used(a[0])-used(b[0]));
   let chosen=null;const oldSets=[];
-  for(const qs of selections(groups,config.count)){
+  for(const qs of selections(groups,config.count,quota,keyOf)){
    if(!sets.has(setKey(qs))){chosen=shuffle(qs,random).map(q=>randomOptions(q,random));break;}
    oldSets.push(qs);
   }
