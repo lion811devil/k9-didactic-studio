@@ -1,3 +1,9 @@
+# Aggiornamento 1.4.2 – Schede multiple sempre distinte
+
+Per la v1.4.1 già installata. La generazione multipla ZIP confronta il contenuto visibile delle nuove schede con tutte le prove presenti nell’archivio del progetto e con le altre schede del lotto. Il nome e il codice non contano come differenza. L’algoritmo privilegia quesiti meno utilizzati e insiemi di domande nuovi; quando sono esauriti, usa ordini nuovi, e solo in ultima istanza permuta le alternative (Vero/Falso resta fisso). I filtri, la regola di una domanda per famiglia e le chiavi di correzione sono rispettati. Nessun limite arbitrario di tentativi casuali. Se non esistono abbastanza combinazioni, l’intero lotto è rifiutato prima di creare PDF o salvare prove. La ristampa delle prove esistenti non è modificata. Il controllo riguarda il progetto corrente e le prove conservate nel suo archivio; non copre schede eliminate o altri progetti/dispositivi. Nessun nuovo schema dati. Prima dell’aggiornamento esportare un backup. Non modificare pages.yml.
+
+---
+
 # Aggiornamento 1.4.1 – Percorso didattico guidato
 
 Pacchetto cumulativo per la repository 1.3.3: include tutte le modifiche della 1.4.0 non ancora installata. Non occorre caricare prima la 1.4.0.
