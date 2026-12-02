@@ -91,7 +91,23 @@ test('v1.3: PDF compilabile, tutte le tipologie, reimportazione, archivio e back
   await page.locator('#candidate').fill(name);const zipped=page.waitForEvent('download');await page.locator('#quizBatch').click();const z=await readFile(await (await zipped).path());
   let off=0,keys=0;while(z.readUInt32LE(off)===0x04034b50){const size=z.readUInt32LE(off+18),nl=z.readUInt16LE(off+26),xl=z.readUInt16LE(off+28),path=z.subarray(off+30,off+30+nl).toString('utf8'),start=off+30+nl+xl;const pdf=await PDFDocument.load(z.subarray(start,start+size));if(path.startsWith('schede/')){codes.push(pdf.getForm().getTextField('k9_id').getText());}else if(path.startsWith('soluzioni-docente/'))keys++;off=start+size;}expect(keys).toBe(2);
  }
- const finalRecords=await page.evaluate(async()=>{const {all}=await import('./db.mjs');return (await all())[0].assessments;});const batch=finalRecords.filter(r=>codes.includes(r.id));expect(codes).toHaveLength(4);expect(batch).toHaveLength(4);expect(new Set(batch.map(r=>JSON.stringify(r.questions.map(q=>[q.question,q.options])))).size).toBe(4);expect(new Set(batch.map(r=>JSON.stringify(r.questions.map(q=>q.question).sort()))).size).toBe(3);
+ // Restoring a backup creates a new project with a new UUID. IndexedDB getAll()
+ // sorts by key, not by the active project or the latest insertion.
+ const projects=await page.evaluate(async()=>{const {all}=await import('./db.mjs');return (await all()).map(p=>({id:p.id,assessments:p.assessments}));});
+ expect(projects).toHaveLength(2);
+ const original=projects.find(p=>p.id===projectId);
+ const restored=projects.find(p=>p.id!==projectId);
+ expect(original).toBeDefined();
+ expect(restored).toBeDefined();
+ expect(original.assessments.map(r=>r.id)).toEqual([r.id]);
+ expect(restored.assessments).toHaveLength(5);
+ expect(restored.assessments.filter(r=>r.state==='graded').map(r=>r.id)).toEqual([r.id]);
+ const batch=restored.assessments.filter(r=>codes.includes(r.id));
+ expect(codes).toHaveLength(4);
+ expect(new Set(codes).size).toBe(4);
+ expect(batch).toHaveLength(4);
+ expect(new Set(batch.map(r=>JSON.stringify(r.questions.map(q=>[q.question,q.options])))).size).toBe(4);
+ expect(new Set(batch.map(r=>JSON.stringify(r.questions.map(q=>q.question).sort()))).size).toBe(3);
 });
 
 test('v1.3.2: selezione fisica, pagine escluse, esportazione e backup',async({page})=>{
