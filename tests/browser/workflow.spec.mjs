@@ -85,7 +85,15 @@ test('v1.3: PDF compilabile, tutte le tipologie, reimportazione, archivio e back
  await go(page,'projectSection');const backup=page.waitForEvent('download');await page.locator('#backup').click();const bytes=await readFile(await (await backup).path());const parsed=JSON.parse(bytes.toString());expect(parsed.project.assessments[0].state).toBe('graded');await page.locator('#backupInput').setInputFiles({name:'backup.json',mimeType:'application/json',buffer:bytes});await expect(page.locator('#status')).toContainText('Backup importato');await expect(page.locator('#archiveCount')).toHaveText('1 prove');
  // Two ZIPs generated under the same filters, with different candidate names.
  // Stored ZIP format: verify each PDF's code against the archived snapshot.
- await go(page,'quizPanel');await page.locator('#quizN').fill('2');await page.locator('#quizBatchOptions > summary').click();await page.locator('#batchN').fill('2');
+ await go(page,'quizPanel');await page.locator('#quizN').fill('2');
+ // The original coverage test requires unrestricted selection across all three
+ // question types. The v1.5 default balances the types within each lot instead.
+ if(!await page.locator('#quizAdvanced').evaluate(el=>el.open))await page.locator('#quizAdvanced > summary').click();
+ await expect(page.locator('#quizBalanced')).toBeChecked();
+ await page.locator('#quizBalanced').uncheck();
+ await page.locator('#quizAdvanced > summary').click();
+ if(!await page.locator('#quizBatchOptions').evaluate(el=>el.open))await page.locator('#quizBatchOptions > summary').click();
+ await page.locator('#batchN').fill('2');
  const codes=[];
  for(const name of ['Primo lotto','Secondo lotto']){
   await page.locator('#candidate').fill(name);const zipped=page.waitForEvent('download');await page.locator('#quizBatch').click();const z=await readFile(await (await zipped).path());
@@ -108,6 +116,30 @@ test('v1.3: PDF compilabile, tutte le tipologie, reimportazione, archivio e back
  expect(batch).toHaveLength(4);
  expect(new Set(batch.map(r=>JSON.stringify(r.questions.map(q=>[q.question,q.options])))).size).toBe(4);
  expect(new Set(batch.map(r=>JSON.stringify(r.questions.map(q=>q.question).sort()))).size).toBe(3);
+ // Also exercise the actual v1.5 default: equivalent category profiles within
+ // a lot, distinct visible sheets, and correct PDF identities after restore.
+ await page.locator('#quizAdvanced > summary').click();
+ await page.locator('#quizBalanced').check();
+ await page.locator('#quizAdvanced > summary').click();
+ await page.locator('#candidate').fill('Lotto equilibrato');
+ const balancedDownload=page.waitForEvent('download');
+ await page.locator('#quizBatch').click();
+ const balancedZip=await readFile(await (await balancedDownload).path());
+ const balancedCodes=[];let offset=0,balancedKeys=0;
+ while(balancedZip.readUInt32LE(offset)===0x04034b50){
+  const size=balancedZip.readUInt32LE(offset+18),nl=balancedZip.readUInt16LE(offset+26),xl=balancedZip.readUInt16LE(offset+28),path=balancedZip.subarray(offset+30,offset+30+nl).toString('utf8'),start=offset+30+nl+xl;
+  const pdf=await PDFDocument.load(balancedZip.subarray(start,start+size));
+  if(path.startsWith('schede/'))balancedCodes.push(pdf.getForm().getTextField('k9_id').getText());
+  else if(path.startsWith('soluzioni-docente/'))balancedKeys++;
+  offset=start+size;
+ }
+ expect(balancedKeys).toBe(2);expect(balancedCodes).toHaveLength(2);expect(new Set([...codes,...balancedCodes,r.id]).size).toBe(7);
+ const finalRecords=await page.evaluate(async(id)=>{const {all}=await import('./db.mjs');return (await all()).find(p=>p.id===id).assessments;},restored.id);
+ expect(finalRecords).toHaveLength(7);
+ const balanced=finalRecords.filter(r=>balancedCodes.includes(r.id));expect(balanced).toHaveLength(2);
+ const profile=r=>r.questions.map(q=>JSON.stringify([q.difficulty,q.moduleId,q.type])).sort();
+ expect(profile(balanced[0])).toEqual(profile(balanced[1]));
+ expect(new Set(finalRecords.map(r=>JSON.stringify(r.questions.map(q=>[q.question,q.options])))).size).toBe(7);
 });
 
 test('v1.3.2: selezione fisica, pagine escluse, esportazione e backup',async({page})=>{
