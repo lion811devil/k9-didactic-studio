@@ -50,7 +50,7 @@ test('Menu richiudibili: navigazione mobile, modifiche conservate e accesso alla
  await go(page,'projectSection');await expect(page.locator('#title')).toHaveValue('Titolo modificato');
  await expect(page.locator('#dirty')).toHaveText('Da salvare');
  await page.locator('#collapseSections').click();await expect(page.locator('details.section-menu[open]')).toHaveCount(0);
- await page.locator('#bankPanel > summary').click();await expect(page.locator('#bankPanel')).toHaveJSProperty('open',true);
+ await page.locator('[data-area=lab]').click();await expect(page.locator('#aiPanel')).toHaveJSProperty('open',true);await page.locator('#bankPanel > summary').click();await expect(page.locator('#bankPanel')).toHaveJSProperty('open',true);
  await page.locator('#bankPanel > summary').press('Enter');await expect(page.locator('#bankPanel')).toHaveJSProperty('open',false);
  expect(await page.evaluate(()=>document.documentElement.scrollWidth<=innerWidth)).toBe(true);
  await go(page,'projectSection');await page.locator('#save').click();await expect(page.locator('#status')).toContainText('salvato');
@@ -114,4 +114,32 @@ test('v1.3.3: guida per sezione, modifica protetta, annullamento, riassegnazione
  await page.locator('#planEdit').click();await page.locator('#blockSize').fill('2');page.once('dialog',d=>d.accept());await page.locator('#split').click();await expect(page.locator('#moduleCount')).toContainText('2 dispense');await page.locator('#modules input[type=text]').first().fill('Introduzione');await page.locator('#planApply').click();await expect(page.locator('#status')).toContainText('Piano applicato e salvato');
  const saved=await page.evaluate(async()=>{const {all}=await import('./db.mjs');const p=(await all())[0];return {bank:p.bank,assessments:p.assessments,modules:p.modules};});expect(saved.bank).toEqual([{...snapshot.bank[0],moduleId:saved.modules[1].id}]);expect(saved.assessments).toEqual(snapshot.assessments);expect(saved.modules.map(m=>[m.start,m.end])).toEqual([[1,2],[3,3]]);expect(saved.modules[0].title).toBe('Introduzione');
  await page.reload();await page.getByRole('button',{name:/Modifica/}).click();await expect(page.locator('#bankCount')).toHaveText('1 domande · 1 approvate');await expect(page.locator('#moduleCount')).toHaveText('2 dispense');await expect(page.locator('#archiveCount')).toHaveText('1 prove');await expect(page.locator('details.section-menu .section-help')).toHaveCount(10);
+});
+
+ test('v1.4: aree compatte, richiesta tracciata, importazione parziale e ricerca',async({page})=>{
+ await page.goto('./');await expect(page.locator('[data-area]')).toHaveCount(5);await expect(page.locator('[data-area=lab]')).toBeDisabled();
+ await page.locator('#pdfInput').setInputFiles({name:'Rapido.pdf',mimeType:'application/pdf',buffer:await fixture()});await expect(page.locator('#editor')).toBeVisible({timeout:30000});
+ await page.locator('[data-area=lab]').click();await expect(page.locator('#aiPanel')).toBeVisible();await expect(page.locator('#dispenseSection')).toBeHidden();await page.locator('#aiCount').fill('2');
+ const {readFile}=await import('node:fs/promises');const d=page.waitForEvent('download');await page.locator('#promptDownload').click();const prompt=await readFile(await (await d).path(),'utf8');const projectId=prompt.match(/"projectId": "([^"]+)"/)[1],moduleId=prompt.match(/"moduleId": "([^"]+)"/)[1],requestId=prompt.match(/"requestId": "([^"]+)"/)[1];
+ const q={type:'single',polarity:'positive',difficulty:'easy',family:'pagina',question:'Quale dicitura compare nel testo?',options:['Materiale didattico','Indice','Copertina','Bibliografia'],correct:[0],page:1,evidence:'Pagina 1 - materiale didattico',explanation:'La pagina indica il materiale didattico.'};
+ const packet={format:'k9-didactic-questions-v1',projectId,moduleId,requestId,start:1,end:3,questions:[q,{...q,question:'Quale altra dicitura compare?',evidence:'Citazione inventata e non presente'}]};
+ await page.locator('#packageInput').setInputFiles({name:'domande.json',mimeType:'application/json',buffer:Buffer.from(JSON.stringify(packet))});await expect(page.locator('#bankCount')).toHaveText('1 domande · 0 approvate');await expect(page.locator('#issueSummary')).toContainText('1 valide, 1 da rivedere');await page.locator('#bankSearch').fill('inesistente');await expect(page.locator('#bankMatches')).toHaveText('0 domande corrispondenti');await page.locator('#bankSearch').fill('');await page.getByRole('button',{name:'Approva domanda',exact:true}).click();
+ await page.locator('[data-area=quiz]').click();await expect(page.locator('#quizAvailability')).toContainText('1 famiglie');await page.locator('#quizN').fill('2');await expect(page.locator('#quizStart')).toBeDisabled();await page.locator('#quizN').fill('1');await expect(page.locator('#quizStart')).toBeEnabled();await page.locator('#quickSave').click();await expect(page.locator('#status')).toContainText('salvato');
+ });
+
+test('v1.4.1: percorso sequenziale, salvataggio, blocchi e ritorno alla revisione',async({page})=>{
+ await page.setViewportSize({width:390,height:844});await page.goto('./');
+ await expect(page.locator('#flowStep')).toHaveText('Fase 1 di 6 · Progetto');
+ await page.locator('#pdfInput').setInputFiles({name:'Percorso.pdf',mimeType:'application/pdf',buffer:await fixture()});
+ await expect(page.locator('#projectSection')).toHaveJSProperty('open',true,{timeout:30000});
+ await page.locator('#flowNext').click();await expect(page.locator('#dispenseSection')).toHaveJSProperty('open',true);await expect(page.locator('#dirty')).toHaveText('Salvato');
+ await page.locator('#modules input[type=number]').last().fill('2');await expect(page.locator('#flowNext')).toBeDisabled();
+ await page.locator('#modules input[type=number]').last().fill('3');await page.locator('#flowNext').click();await expect(page.locator('#aiPanel')).toHaveJSProperty('open',true);
+ await page.locator('#aiCount').fill('1');const dl=page.waitForEvent('download');await page.locator('#promptDownload').click();const {readFile}=await import('node:fs/promises');const prompt=await readFile(await (await dl).path(),'utf8');const projectId=prompt.match(/"projectId": "([^"]+)"/)[1],moduleId=prompt.match(/"moduleId": "([^"]+)"/)[1],requestId=prompt.match(/"requestId": "([^"]+)"/)[1];
+ await expect(page.locator('#flowNext')).toHaveText('Importa risultato JSON');
+ const packet={format:'k9-didactic-questions-v1',projectId,moduleId,requestId,start:1,end:3,questions:[{type:'single',polarity:'positive',difficulty:'easy',family:'pagina',question:'Quale dicitura compare nella prima pagina?',options:['Materiale didattico','Indice','Copertina','Bibliografia'],correct:[0],page:1,evidence:'Pagina 1 - materiale didattico',explanation:'La pagina indica il materiale didattico.'}]};
+ await page.locator('#packageInput').setInputFiles({name:'domande.json',mimeType:'application/json',buffer:Buffer.from(JSON.stringify(packet))});await expect(page.locator('#bankPanel')).toHaveJSProperty('open',true);await expect(page.locator('#flowNext')).toBeDisabled();
+ await page.getByRole('button',{name:'Verifica pagina 1'}).click();await expect(page.locator('#canvas')).toBeVisible();await expect(page.locator('#flowNext')).toHaveText('Torna alla revisione');await page.locator('#flowNext').click();await expect(page.locator('#bankPanel')).toHaveJSProperty('open',true);
+ await page.getByRole('button',{name:'Approva domanda',exact:true}).click();await page.locator('#flowNext').click();await expect(page.locator('#quizPanel')).toHaveJSProperty('open',true);await expect(page.locator('#flowNext')).toBeDisabled();await page.locator('#quizN').fill('1');await page.locator('#quizStart').click();await expect(page.locator('#quizCount')).toHaveText('1 domande');await page.locator('#flowNext').click();await expect(page.locator('#archivePanel')).toHaveJSProperty('open',true);await expect(page.locator('#archiveCount')).toHaveText('1 prove');
+ expect(await page.evaluate(()=>document.documentElement.scrollWidth<=innerWidth)).toBe(true);
 });
