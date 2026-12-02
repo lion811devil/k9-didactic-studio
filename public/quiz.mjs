@@ -46,11 +46,16 @@ function* selections(groups,count,quota=null,keyOf=q=>q.difficulty){
  function* visit(start,left,prefix){if(prefix.length===count){yield prefix;return;}if(!possible(start,left))return;for(let i=start;i<=groups.length-(count-prefix.length);i++)for(const q of groups[i]){const k=keyOf(q);if(!(left[k]>0))continue;yield* visit(i+1,{...left,[k]:left[k]-1},[...prefix,q]);}}
  yield* visit(0,quota,[]);
 }
+// Exact visible signatures, retained independently of the assessment archive.
+export function registryEntry(qs){return [setKey(qs),orderKey(qs),sheetSignature(qs)];}
+export function normalizeSheetRegistry(rows=[],archive=[]){if(!Array.isArray(rows))throw Error('Registro schede non valido.');const map=new Map();for(const r of [...rows,...archive.map(r=>registryEntry(r.questions))]){if(!Array.isArray(r)||r.length!==3||r.some(x=>typeof x!=='string'||!x.length))throw Error('Firma scheda non valida.');map.set(r[2],r);}const out=[...map.values()];if(out.length>20000||new TextEncoder().encode(JSON.stringify(out)).length>20*1024*1024)throw Error('Registro unicità pieno: conserva il progetto e crea una nuova edizione.');return out;}
+export function quotaFeasible(bank,config){if(config.invalidQuota)return false;if(!config.quotas)return true;const groups=new Map();for(const q of bank||[]){if(q.status!=='approved'||(config.moduleId!=='all'&&config.moduleId!=null&&q.moduleId!==config.moduleId)||(config.type!=='all'&&config.type!=null&&q.type!==config.type))continue;const k=familyKey(q)||q.id;if(!groups.has(k))groups.set(k,[]);groups.get(k).push(q);}const slots=Object.entries(config.quotas).flatMap(([k,n])=>Array(n).fill(k)),matched=new Map(),g=[...groups.values()];function assign(k,seen){for(let i=0;i<g.length;i++)if(!seen.has(i)&&g[i].some(q=>q.difficulty===k)){seen.add(i);if(!matched.has(i)||assign(matched.get(i),seen)){matched.set(i,k);return true;}}return false;}return slots.length===config.count&&slots.every(k=>assign(k,new Set()));}
 function alternatives(q,random){const indices=q.options.map((_,i)=>i);return q.type==='boolean'?[reorder(q,indices)]:Array.from(permutations(shuffle(indices,random)),a=>reorder(q,a));}
 export function distinctQuizzes(p,config,n,history=p.assessments||[],random=Math.random){
  const original=candidatesFor(p,config),sets=new Set(),orders=new Set(),visible=new Set(),usage=new Map();
  function remember(qs){sets.add(setKey(qs));orders.add(orderKey(qs));visible.add(sheetSignature(qs));for(const q of qs){const k=questionKey(q);usage.set(k,(usage.get(k)||0)+1);}}
  for(const r of history)remember(r.questions);
+ for(const [set,order,sig] of p.sheetRegistry||[]){sets.add(set);orders.add(order);visible.add(sig);}
  const used=q=>usage.get(questionKey(q))||0, out=[];
  let quota=config.quotas||null,keyOf=q=>q.difficulty;
  if(quota&&(!Object.values(quota).every(n=>Number.isInteger(n)&&n>=0)||Object.values(quota).reduce((a,b)=>a+b,0)!==config.count))throw Error('Quote prova non valide.');
