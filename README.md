@@ -1,4 +1,15 @@
-# K9 Didactic Studio v1.6.0 — Registro corsisti e affidabilità
+# K9 Didactic Studio v1.6.1 — Laboratorio AI universale e PDF compatti
+
+## v1.6.1 — Laboratorio AI universale e PDF compatti
+- Scelta ChatGPT, Claude, Gemini o altra AI, con istruzioni indipendenti dal servizio e invio esclusivamente manuale. Importazione da file JSON oppure testo incollato (anche un singolo blocco Markdown JSON).
+- Copia/scarica riutilizza una richiesta identica ancora non consumata; le richieste pendenti si possono chiudere. La chiusura non elimina domande e impedisce ulteriori importazioni con quel codice.
+- PDF: nome evidenziato, codice prova mostrato una sola volta, codice corsista separato; campi AcroForm invariati e correzione compatibile con schede precedenti.
+- Ricerca nominativi, reset dei filtri al cambio progetto, quote e profili indipendenti, aggiornamento copertura dopo revisione. Limite backup singolo allineato al limite globale (200 MiB).
+- Nessuna API, OCR, nuova dipendenza o modifica al workflow. La verifica semantica resta compito del docente. Non inviare dispense o dati riservati a servizi esterni senza autorizzazione.
+- La pagina corrente della banca domande (fino a dieci quesiti) può essere esportata come istruzioni per una seconda revisione AI, senza includere i dati dei corsisti. Nessuna approvazione automatica.
+
+- Test locali: 135 test unitari/statici, inclusi 2 controlli del layout simulato (nessun PDF reale prodotto dai test di simulazione); 13 scenari Playwright predisposti. Build e collaudo browser da eseguire su GitHub Actions: npm non risolve il dominio e Chromium blocca localhost.
+
 
 Aggiornamento cumulativo per v1.5.0 (base e6d542d). Caricare tutti i file dello ZIP in un unico commit. Esportare prima un backup. Non modificare workflow, CSP, icone, PWA o dipendenze.
 
