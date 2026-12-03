@@ -53,3 +53,7 @@ textarea{font:inherit;width:100%;min-height:76px;border:1px solid #b8c5e0;border
 .student-row{display:flex;flex-wrap:wrap;gap:.45rem;align-items:center;padding:.5rem 0;border-bottom:1px solid #dfe5ef}.student-row small{flex-basis:100%;overflow-wrap:anywhere}.student-row .choice{flex:1;min-width:9rem}.student-row button{font-size:.85rem;padding:.4rem .65rem}
 
 #coverageList,#requestList,#studentList,#studentHistory{max-height:22rem;overflow:auto;overscroll-behavior:contain}
+
+/* A shortcut must be truly absent when the user chooses another AI. */
+.external-action[hidden]{display:none!important}
+#packagePaste{width:100%;min-height:110px;resize:vertical}

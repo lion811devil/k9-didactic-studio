@@ -23,16 +23,33 @@ export async function makeQuizPDF(quiz,kind,result){
  function wrap(s,font,size,max){const rows=[];let row='';for(const c of safe(s,font)){if(row&&font.widthOfTextAtSize(row+c,size)>max){const i=row.lastIndexOf(' ');if(i>0){rows.push(row.slice(0,i));row=row.slice(i+1);}else{rows.push(row);row='';}}row+=c;}if(row)rows.push(row);return rows;}
  function ensure(h){if(y-h<55)newPage();}
  function line(s,font=regular,size=11,indent=0,color=ink){for(const row of wrap(s,font,size,width-margin*2-indent)){ensure(size+6);page.drawText(row,{x:margin+indent,y,size,font,color});y-=size+5;}}
- function field(name,value,readonly=false){ensure(45);const f=form.createTextField(name);f.setMaxLength(160);if(value)f.setText(safe(value,regular));f.addToPage(page,{x:margin,y:y-22,width:width-margin*2,height:24,font:regular,borderColor:blue,borderWidth:1,textColor:ink,backgroundColor:white});f.setFontSize(11);if(readonly)f.enableReadOnly();y-=38;return f;}
- newPage();line(quiz.title,bold,17);line(`Data: ${new Date(quiz.createdAt).toLocaleDateString('it-IT')}   |   Domande: ${quiz.questions.length}`,regular,10,0,muted);line(`Codice prova: ${quiz.id||'--'}`,regular,9,0,muted);line(`Soglia di idoneita: ${quiz.threshold??70}%`,regular,10);y-=8;
- if(form){line('Identificativo (non modificare)',bold,9);field('k9_id',quiz.id,true);line('Nome e cognome',bold,10);field('k9_candidate',quiz.candidate||'',!!quiz.studentCode);if(quiz.studentCode){line('Codice corsista (non modificare)',bold,9);field('k9_student',quiz.studentCode,true);}line('Compila i campi, salva il PDF senza stamparlo e restituiscilo al docente.',regular,10,0,muted);y-=8;}else if(quiz.candidate){line('Corsista: '+quiz.candidate,bold);if(quiz.studentCode)line('Codice corsista: '+quiz.studentCode,regular,9);}
+ const nameFields=[];
+ function field(name,value,readonly=false,{font=regular,size=10,height=19,label=''}={}){
+  const f=form.createTextField(name);f.setMaxLength(160);const content=safe(value||'',font),labelWidth=label?104:0,w=width-margin*2-labelWidth;
+  if(content)f.setText(content);
+  let fs=size;if(content&&font.widthOfTextAtSize(content,fs)>w-10)fs=Math.max(7,fs*(w-10)/font.widthOfTextAtSize(content,fs));
+  if(content&&font.widthOfTextAtSize(content,fs)>w-10){f.enableMultiline();height=Math.max(height,wrap(content,font,fs,w-10).length*(fs+3)+8);}
+  ensure(height+8);if(label)page.drawText(label,{x:margin,y:y-height+5,size:9,font:bold,color:muted});
+  f.addToPage(page,{x:margin+labelWidth,y:y-height,width:w,height,font,borderColor:light,borderWidth:.6,textColor:ink,backgroundColor:white});f.setFontSize(fs);if(readonly)f.enableReadOnly();if(font===bold)nameFields.push(f);y-=height+5;return f;
+ }
+ newPage();line(quiz.title,bold,17);line(`Data: ${new Date(quiz.createdAt).toLocaleDateString('it-IT')}   |   Domande: ${quiz.questions.length}   |   Soglia di idoneità: ${quiz.threshold??70}%`,regular,10,0,muted);y-=4;
+ if(form){
+  field('k9_candidate',quiz.candidate||'',!!quiz.studentCode,{label:'Nome e cognome',font:bold,size:13,height:23});
+  if(quiz.studentCode)field('k9_student',quiz.studentCode,true,{label:'Codice corsista',size:9,height:17});
+  field('k9_id',quiz.id,true,{label:'Codice prova',size:9,height:17});
+  line('Seleziona le risposte, salva il PDF senza stamparlo e restituiscilo al docente.',regular,9,0,muted);y-=5;
+ }else{
+  if(quiz.candidate)line('Corsista: '+quiz.candidate,bold,13);
+  if(quiz.studentCode)line('Codice corsista: '+quiz.studentCode,regular,9,0,muted);
+  line('Codice prova: '+(quiz.id||'--'),regular,9,0,muted);y-=5;
+ }
  if(kind==='report'){ensure(78);page.drawRectangle({x:margin,y:y-59,width:width-margin*2,height:70,color:light});page.drawText(`${result.percent}%`,{x:margin+12,y:y-18,size:26,font:bold,color:blue});page.drawText(result.correct*100>=(quiz.threshold??70)*result.total?'IDONEO':'NON IDONEO',{x:margin+132,y:y-11,size:15,font:bold,color:result.correct*100>=(quiz.threshold??70)*result.total?green:red});page.drawText(`Corrette ${result.correct}/${result.total}  |  Errate ${result.wrong-result.unanswered}  |  Omesse ${result.unanswered}`,{x:margin+132,y:y-32,size:10,font:regular,color:ink});y-=86;line('ANALISI DELLE RISPOSTE ERRATE E OMESSE',bold,11,0,red);}
  for(const [i,q] of quiz.questions.entries()){
   if(kind==='report'&&result.rows[i].correct)continue;
-  ensure(100);line(`${String(i+1).padStart(2,'0')}. ${q.question}`,bold,12);if(form){line(q.type==='multiple'?'Seleziona tutte le risposte corrette.':'Seleziona una sola risposta.',regular,10,0,muted);const radio=q.type==='multiple'?null:form.createRadioGroup(`q${i}`);for(const [j,v] of q.options.entries()){const rows=wrap(`${String.fromCharCode(65+j)}. ${v}`,regular,11,width-margin*2-28);ensure(Math.min(rows.length*16+12,650));const options={x:margin+2,y:y-3,width:13,height:13,borderWidth:1,borderColor:blue,backgroundColor:white,textColor:blue};if(radio)radio.addOptionToPage(String(j),page,options);else form.createCheckBox(`q${i}_${j}`).addToPage(page,options);for(const row of rows){ensure(17);page.drawText(row,{x:margin+25,y,size:11,font:regular,color:ink});y-=16;}y-=5;}}else{if(kind==='report')line('Risposta data: '+(result.rows[i].selected.map(j=>q.options[j]).join(' | ')||'Omessa'),regular,11,0,red);line('Corretta: '+q.correct.map(j=>`${String.fromCharCode(65+j)}. ${q.options[j]}`).join(' | '),bold,11,0,green);line('Spiegazione: '+q.explanation);line('Fonte: pagina '+q.page+' - '+q.evidence,regular,10,0,muted);}y-=12;
+  const heading=`${String(i+1).padStart(2,'0')}. ${q.question}`;const questionHeight=wrap(heading,bold,12,width-margin*2).length*17+15+q.options.reduce((n,v,j)=>n+wrap(`${String.fromCharCode(65+j)}. ${v}`,regular,11,width-margin*2-28).length*16+5,0)+12;ensure(form&&questionHeight+10<height-160?questionHeight+10:100);line(heading,bold,12);if(form){line(q.type==='multiple'?'Seleziona tutte le risposte corrette.':'Seleziona una sola risposta.',regular,10,0,muted);const radio=q.type==='multiple'?null:form.createRadioGroup(`q${i}`);for(const [j,v] of q.options.entries()){const rows=wrap(`${String.fromCharCode(65+j)}. ${v}`,regular,11,width-margin*2-28);ensure(Math.min(rows.length*16+12,650));const options={x:margin+2,y:y-3,width:13,height:13,borderWidth:1,borderColor:blue,backgroundColor:white,textColor:blue};if(radio)radio.addOptionToPage(String(j),page,options);else form.createCheckBox(`q${i}_${j}`).addToPage(page,options);for(const row of rows){ensure(17);page.drawText(row,{x:margin+25,y,size:11,font:regular,color:ink});y-=16;}y-=5;}}else{if(kind==='report')line('Risposta data: '+(result.rows[i].selected.map(j=>q.options[j]).join(' | ')||'Omessa'),regular,11,0,red);line('Corretta: '+q.correct.map(j=>`${String.fromCharCode(65+j)}. ${q.options[j]}`).join(' | '),bold,11,0,green);line('Spiegazione: '+q.explanation);line('Fonte: pagina '+q.page+' - '+q.evidence,regular,10,0,muted);}y-=12;
  }
  if(kind==='report'&&result.correct===result.total)line('Nessuna risposta errata.');
- if(form)form.updateFieldAppearances(regular);
+ if(form){form.updateFieldAppearances(regular);for(const field of nameFields)field.updateAppearances(bold);}
  for(const [i,p] of doc.getPages().entries()){p.drawLine({start:{x:margin,y:42},end:{x:width-margin,y:42},thickness:.6,color:blue});p.drawText('K9 NAPOLETANO ACADEMY  |  DOCUMENTO DIDATTICO',{x:margin,y:26,size:8,font:regular,color:muted});p.drawText(`${i+1} / ${doc.getPageCount()}`,{x:width-margin-45,y:26,size:9,font:regular,color:muted});}return new Blob([await doc.save()],{type:'application/pdf'});
 }
 export async function readQuizPDF(blob,archive){
